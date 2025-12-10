@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Websim Holiday Tree</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Three.js Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Top UI -->
+  <header class="top-bar">
+    <div class="top-actions">
+      <button id="search-btn" class="icon-btn" title="Search for user">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+      </button>
+      <button id="gallery-btn" class="icon-btn" title="Gallery">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
+        </svg>
+      </button>
+      <button id="help-btn" class="icon-btn" title="How it works">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Bottom Controls -->
+  <div class="bottom-controls">
+    <button id="mobile-down-btn" class="control-btn" aria-label="Move Down">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m6 9 6 6 6-6"/>
+      </svg>
+    </button>
+    
+    <button id="add-ornament-btn" class="floating-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      <span class="btn-text">Add Ornament</span>
+    </button>
+
+    <button id="mobile-up-btn" class="control-btn" aria-label="Move Up">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m18 15-6-6-6 6"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Ornament Detail Panel -->
+  <div id="ornament-detail" class="panel hidden">
+    <button class="panel-close" id="close-detail">&times;</button>
+    <div class="panel-content">
+      <img id="detail-image" src="" alt="Ornament" class="detail-image">
+      <div class="detail-info">
+        <div class="detail-author">
+          <img id="detail-avatar" src="" alt="" class="detail-avatar">
+          <span id="detail-username">username</span>
+        </div>
+        <div class="detail-stats">
+          <span class="detail-likes"><span class="heart">♥</span> <span id="detail-likes">0</span></span>
+          <span class="detail-rank">#<span id="detail-rank">1</span></span>
+        </div>
+      </div>
+      <a id="detail-link" href="#" class="vote-btn">
+        <span>Vote in Comments</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <line x1="10" y1="14" x2="21" y2="3"></line>
+        </svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Upload Modal -->
+  <div id="upload-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <button class="modal-close" id="close-modal">&times;</button>
+      <h2 class="modal-title">Add Your Ornament</h2>
+
+      <!-- Upload State -->
+      <div id="upload-state" class="upload-state">
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" id="file-input" accept="image/*" hidden>
+          <div class="upload-icon">📷</div>
+          <p class="upload-text">Drop an image here</p>
+          <p class="upload-subtext">or click to browse</p>
+        </div>
+        <p class="upload-tip">💡 PNGs with transparent backgrounds work best!</p>
+      </div>
+
+      <!-- Preview State -->
+      <div id="preview-state" class="preview-state hidden">
+        <div class="preview-container">
+          <img id="preview-image" src="" alt="Preview" class="preview-image">
+          <button id="change-image" class="change-btn">Change</button>
+        </div>
+        <div class="preview-info">
+          <p>Your ornament will appear on the tree!</p>
+          <p class="preview-note">Get reactions to climb to the top ⭐</p>
+        </div>
+        <div class="modal-actions">
+          <button id="cancel-btn" class="btn btn-secondary">Cancel</button>
+          <button id="confirm-btn" class="btn btn-primary">
+            <span>Add to Tree</span>
+            <span class="btn-emoji">🎄</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Uploading State -->
+      <div id="uploading-state" class="uploading-state hidden">
+        <div class="uploading-spinner"></div>
+        <p class="uploading-text">Adding your ornament...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="help-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <button class="modal-close" id="close-help">&times;</button>
+      <h2 class="modal-title">How It Works</h2>
+
+      <div class="how-to-add">
+        <div class="how-to-step">
+          <span class="how-to-number">1</span>
+          <span class="how-to-text">Click "Add Ornament" and upload an image</span>
+        </div>
+        <div class="how-to-step">
+          <span class="how-to-number">2</span>
+          <span class="how-to-text">Confirm to post it as a comment</span>
+        </div>
+        <div class="how-to-step">
+          <span class="how-to-number">3</span>
+          <span class="how-to-text">Your ornament appears on the tree!</span>
+        </div>
+        <div class="how-to-tip">
+          <span class="tip-icon">⭐</span>
+          <span class="tip-text">Get reactions on your comment to climb higher. The most-reacted ornament becomes the tree topper!</span>
+        </div>
+      </div>
+
+      <div class="modal-actions" style="margin-top: 20px;">
+        <button id="close-help-btn" class="btn btn-primary" style="width: 100%;">
+          <span>Got it!</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Modal -->
+  <div id="search-modal" class="hidden">
+    <div class="modal-backdrop"></div>
+    <div class="search-content">
+      <div class="search-header">
+        <span class="search-title">Find an Ornament</span>
+        <button class="search-close" id="close-search">&times;</button>
+      </div>
+      <div class="search-input-wrapper">
+        <input type="text" id="search-input" class="search-input" placeholder="Enter username...">
+        <button id="search-submit" class="search-submit">Search</button>
+      </div>
+      <div id="search-result" class="search-result hidden"></div>
+    </div>
+  </div>
+
+  <!-- Gallery Modal -->
+  <div id="gallery-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content gallery-content">
+      <button class="modal-close" id="close-gallery">&times;</button>
+      <h2 class="modal-title">Ornament Gallery</h2>
+      <p class="gallery-subtitle">All ornaments on the tree (<span id="gallery-count">0</span> total)</p>
+      <div id="gallery-grid" class="gallery-grid">
+        <!-- Ornaments will be populated here -->
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- Loading Overlay -->
+  <div id="loading" class="loading">
+    <div class="loading-content">
+      <div class="loading-spinner"></div>
+      <p>Loading the Holiday Tree...</p>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="app.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
